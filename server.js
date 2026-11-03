@@ -5420,18 +5420,18 @@ app.get("/api/leaderboard", async (req, res) => {
 
     // Top 4 All-Time (Sorted by points DESC)
     const allTime = [...processedUsers]
-      .sort((a, b) => b.points - a.points)
-      .slice(0, 10);
+      .sort((a, b) => b.points - a.points);
+      // .slice(0, 10);
 
     // Top 4 Monthly (Sorted by monthlyCount DESC, then points DESC)
     const monthly = [...processedUsers]
-      .sort((a, b) => b.monthlyCount - a.monthlyCount || b.points - a.points)
-      .slice(0, 4);
+      .sort((a, b) => b.monthlyCount - a.monthlyCount || b.points - a.points);
+      // .slice(0, 4);
 
     // Top 4 Weekly (Sorted by weeklyCount DESC, then points DESC)
     const weekly = [...processedUsers]
-      .sort((a, b) => b.weeklyCount - a.weeklyCount || b.points - a.points)
-      .slice(0, 4);
+      .sort((a, b) => b.weeklyCount - a.weeklyCount || b.points - a.points);
+      // .slice(0, 4);
 
     return res.json({
       success: true,
