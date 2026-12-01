@@ -11,12 +11,8 @@ export const initEvent = (sequelize) => {
       },
       title: {
         type: DataTypes.STRING,
-        allowNull: false,
-        validate: {
-          notEmpty: {
-            msg: "Event title is required",
-          },
-        },
+        allowNull: true,
+        defaultValue: null,
       },
       imageUrl: {
         type: DataTypes.STRING,
