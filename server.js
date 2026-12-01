@@ -5434,7 +5434,7 @@ app.get("/api/leaderboard", async (req, res) => {
       // .slice(0, 4);
 
     return res.json({
-      success: true,
+      success: true, 
       allTime,
       monthly,
       weekly,

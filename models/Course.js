@@ -10,7 +10,7 @@ export const initCourse = (sequelize) => {
         primaryKey: true,
       },
       title: {
-        type: DataTypes.ENUM("Face Yoga", "Face Yoga + Raj Yoga"),
+        type: DataTypes.STRING,
         allowNull: false,
       },
       description: {
