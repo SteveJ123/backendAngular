@@ -4691,28 +4691,57 @@ app.delete("/api/posts/:id", async (req, res) => {
 });
 
 // GET COURSES
+// app.get("/api/courses", async (req, res) => {
+//   try {
+//     const { courseType, role, language } = req.query;
+//     const formattedLang = language;
+
+//     const whereClause = {};
+
+//     if (formattedLang) {
+//       whereClause.language = formattedLang;
+//     }
+
+//     // Filter for non-admin students based on their enrolled courseType
+//     if (role !== "admin") {
+//       if (!courseType) {
+//         return res.status(200).json({
+//           success: true,
+//           count: 0,
+//           data: [],
+//         });
+//       }
+
+//       whereClause.title = courseType.trim();
+//     }
+
+//     const courses = await Course.findAll({
+//       where: whereClause,
+//       order: [["createdAt", "DESC"]],
+//     });
+
+//     return res.status(200).json({
+//       success: true,
+//       count: courses.length,
+//       data: courses,
+//     });
+//   } catch (error) {
+//     return res.status(500).json({
+//       success: false,
+//       message: error.message || "Server error while fetching courses",
+//     });
+//   }
+// });
+
+// courseType is not restricted
 app.get("/api/courses", async (req, res) => {
   try {
-    const { courseType, role, language } = req.query;
-    const formattedLang = language;
+    const { language } = req.query;
 
     const whereClause = {};
 
-    if (formattedLang) {
-      whereClause.language = formattedLang;
-    }
-
-    // Filter for non-admin students based on their enrolled courseType
-    if (role !== "admin") {
-      if (!courseType) {
-        return res.status(200).json({
-          success: true,
-          count: 0,
-          data: [],
-        });
-      }
-
-      whereClause.title = courseType.trim();
+    if (language) {
+      whereClause.language = language;
     }
 
     const courses = await Course.findAll({
@@ -4725,6 +4754,7 @@ app.get("/api/courses", async (req, res) => {
       count: courses.length,
       data: courses,
     });
+
   } catch (error) {
     return res.status(500).json({
       success: false,
