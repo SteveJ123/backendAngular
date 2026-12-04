@@ -10950,6 +10950,40 @@ app.get('/api/bhagavatgitainpracticallifeusers', async (req, res) => {
 
 // Create MySQL Connection Pool
 
+// Express backend route
+app.get("/api/download-media", async (req, res) => {
+  try {
+    const { url, filename } = req.query;
+    if (!url || typeof url !== "string") {
+      return res.status(400).json({ success: false, message: "Missing url" });
+    }
+
+    // Optional: restrict to your S3 domain so this can't be used as an open proxy
+    const parsed = new URL(url);
+    if (!parsed.hostname.includes("amazonaws.com")) {
+      return res.status(400).json({ success: false, message: "Invalid URL" });
+    }
+
+    const upstream = await fetch(url);
+    if (!upstream.ok || !upstream.body) {
+      return res.status(502).json({ success: false, message: "Failed to fetch media" });
+    }
+
+    const safeName = (
+      String(filename || parsed.pathname.split("/").pop() || "image.jpg")
+    ).replace(/[^a-zA-Z0-9._-]/g, "_");
+
+    const contentType = upstream.headers.get("content-type") || "application/octet-stream";
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+
+    const arrayBuffer = await upstream.arrayBuffer();
+    return res.send(Buffer.from(arrayBuffer));
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 
 const PORT = process.env.PORT || 5000;
 // app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
