@@ -10267,25 +10267,84 @@ app.get("/api/events", async (req, res) => {
 });
 
 // POST /api/events
-app.post("/api/events", upload.single("image"), async (req, res) => {
+// app.post("/api/events", upload.single("image"), async (req, res) => {
+//   try {
+//     const { title, language } = req.body;
+//     if (!req.file) {
+//       return res
+//         .status(400)
+//         .json({ success: false, message: "Please upload an image" });
+//     }
+
+//     const imageUrl = `/uploads/${req.file.filename}`;
+//     const newEvent = await Event.create({
+//       title,
+//       language,
+//       imageUrl,
+//     });
+
+//     res.status(201).json({ success: true, data: newEvent });
+//   } catch (error) {
+//     res.status(500).json({ success: false, message: error.message });
+//   }
+// });
+
+app.post("/api/events", uploadS3.single("image"), async (req, res) => {
   try {
     const { title, language } = req.body;
+
     if (!req.file) {
       return res
         .status(400)
         .json({ success: false, message: "Please upload an image" });
     }
 
-    const imageUrl = `/uploads/${req.file.filename}`;
+    const requestedFolder = req.body.folder || req.query.folder;
+    let folder = "images";
+    if (requestedFolder === "courseThumbnail") {
+      folder = "courseThumbnail";
+    } else if (req.file.mimetype.startsWith("image/")) {
+      folder = "images";
+    } else if (req.file.mimetype.startsWith("video/")) {
+      folder = "videos";
+    } else if (req.file.mimetype.startsWith("audio/")) {
+      folder = "audios";
+    }
+
+    const params = {
+      Bucket: bucketName,
+      Key: `${folder}/${Date.now().toString()}_${req.file.originalname}`,
+      Body: req.file.buffer,
+      ContentType: req.file.mimetype,
+    };
+
+    const uploadParallel = new Upload({
+      client: s3,
+      queueSize: 4,
+      partSize: 5542880,
+      leavePartsOnError: false,
+      params,
+    });
+
+    const uploadResult = await uploadParallel.done();
+    const imageUrl = uploadResult.Location;
+
+    if (!imageUrl) {
+      return res.status(500).json({
+        success: false,
+        message: "Failed to retrieve uploaded image URL from S3",
+      });
+    }
+
     const newEvent = await Event.create({
       title,
       language,
       imageUrl,
     });
 
-    res.status(201).json({ success: true, data: newEvent });
+    return res.status(201).json({ success: true, data: newEvent });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: error.message });
   }
 });
 
